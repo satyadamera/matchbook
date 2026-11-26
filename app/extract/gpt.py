@@ -15,7 +15,7 @@ from typing import Callable
 import openai
 
 from ..config import OPENAI_EFFORT, OPENAI_MODEL
-from .claude import SCHEMA, SYSTEM, ExtractionError
+from .prompt import SCHEMA, SYSTEM, ExtractionError
 
 Log = Callable[[str], None]
 

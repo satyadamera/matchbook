@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from . import db, extract, pipeline
 from .config import (CLAUDE_EFFORT, CLAUDE_MODEL, MAX_PAGES, MAX_UPLOAD_BYTES, POLICY, RULES, SAMPLES_DIR, STATIC_DIR,
-                     UPLOAD_DIR, claude_available, engines, openai_available, today)
+                     UPLOAD_DIR, claude_available, engines, today)
 
 app = FastAPI(title="Matchbook · AP invoice desk", docs_url="/api/docs")
 db.init()
@@ -245,21 +245,25 @@ async def unhandled(_, exc: Exception):
 
 
 @app.on_event("startup")
-def _warm_ocr():
-    """Load the OCR model in the background so the first scanned invoice isn't slow.
+def _warm_extractor():
+    """Load the default extractor in the background so the first invoice isn't slow.
 
-    Skipped when a model engine is configured: the model reads scans, OCR is only a fallback, and on a
-    small free instance the warm-up would compete with the first request for CPU and memory."""
+    On a small free instance, importing an AI SDK takes many seconds; doing it at boot (while the host is
+    still waking up) keeps that out of the first demo run. OCR is only loaded when no model engine is
+    configured, since it's just a fallback then."""
+    import importlib
     import threading
 
-    if claude_available() or openai_available():
-        return
+    engine = extract.resolve_engine(None)
 
     def warm():
         try:
-            from .extract import local
-            local.get_ocr()
-        except Exception as e:  # OCR is optional; a model engine handles scans when configured
-            print("OCR warm-up skipped:", e)
+            if engine == "local":
+                from .extract import local
+                local.get_ocr()
+            else:
+                importlib.import_module(f".extract.{'gpt' if engine == 'openai' else 'claude'}", __package__)
+        except Exception as e:  # warm-up is an optimisation; a failure here must not stop the app
+            print("Extractor warm-up skipped:", e)
 
     threading.Thread(target=warm, daemon=True).start()
