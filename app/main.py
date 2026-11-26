@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import db, extract, pipeline
-from .config import (CLAUDE_EFFORT, CLAUDE_MODEL, MAX_UPLOAD_BYTES, POLICY, RULES, SAMPLES_DIR, STATIC_DIR,
+from .config import (CLAUDE_EFFORT, CLAUDE_MODEL, MAX_PAGES, MAX_UPLOAD_BYTES, POLICY, RULES, SAMPLES_DIR, STATIC_DIR,
                      UPLOAD_DIR, claude_available, engines, openai_available, today)
 
 app = FastAPI(title="Matchbook · AP invoice desk", docs_url="/api/docs")
@@ -61,6 +61,16 @@ def sample_file(name: str):
 
 
 # --- runs ---------------------------------------------------------------------------
+def _page_count(raw: bytes) -> int:
+    """Page count, or 0 when the file can't be parsed (the pipeline then routes it to manual review)."""
+    import pymupdf
+    try:
+        with pymupdf.open(stream=raw, filetype="pdf") as doc:
+            return doc.page_count
+    except Exception:
+        return 0
+
+
 def _image_to_pdf(raw: bytes, dest: Path) -> None:
     import pymupdf
     img = pymupdf.open(stream=raw)
@@ -85,6 +95,9 @@ async def create_run(sample_id: str | None = Form(None), engine: str | None = Fo
     name = re.sub(r"[^A-Za-z0-9._-]", "_", file.filename or "upload.pdf")[:80]
     dest = UPLOAD_DIR / f"{uuid.uuid4().hex[:8]}_{Path(name).stem}.pdf"
     if raw[:5] == b"%PDF-":
+        pages = _page_count(raw)
+        if pages > MAX_PAGES:
+            raise HTTPException(413, f"That PDF has {pages} pages; invoices up to {MAX_PAGES} pages are accepted")
         dest.write_bytes(raw)
     elif raw[:8] == b"\x89PNG\r\n\x1a\n" or raw[:3] == b"\xff\xd8\xff":
         _image_to_pdf(raw, dest)
@@ -149,6 +162,8 @@ class Resolution(BaseModel):
 def resolve(run_id: str, body: Resolution):
     if body.action not in ("approve", "reject"):
         raise HTTPException(400, "action must be approve or reject")
+    if not body.note.strip():
+        raise HTTPException(400, "A note is required for the audit trail")
     try:
         return pipeline.resolve(run_id, body.action, body.note.strip()[:500], body.reviewer.strip()[:60])
     except ValueError as e:
@@ -173,7 +188,11 @@ def stats():
         for f in r.get("findings") or []:
             if f["severity"] in ("hold", "reject"):
                 exceptions[f["code"]] += 1
-    sum_of = lambda rs: round(sum(r["total"] or 0 for r in rs), 2)  # noqa: E731
+    def amount(r: dict) -> float:  # a partly approved overrun counts only what was approved
+        res = r.get("resolution") or {}
+        return res.get("approved_amount", r["total"] or 0) if res.get("action") == "approved" else r["total"] or 0
+
+    sum_of = lambda rs: round(sum(amount(r) for r in rs), 2)  # noqa: E731
     durations = [r["duration_ms"] for r in runs if r.get("duration_ms")]
     return {
         "runs": n,

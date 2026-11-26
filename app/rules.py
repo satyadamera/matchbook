@@ -192,7 +192,8 @@ def validate(ctx: Context) -> StageResult:
             elif implied > 0:
                 ctx.tax = implied
                 r.check("Tax not shown separately", "info",
-                        f"implied tax {money(implied)} ({implied / ctx.subtotal:.2%}) treated as embedded")
+                        f"implied tax {money(implied)}"
+                        + (f" ({implied / ctx.subtotal:.2%})" if ctx.subtotal else "") + " treated as embedded")
             else:
                 r.add(Finding("MATH_TOTAL", "Total is less than the subtotal",
                               f"Subtotal {money(ctx.subtotal)}, total {money(ctx.total)}.", owner="Vendor",
@@ -434,7 +435,7 @@ def po_match(ctx: Context) -> StageResult:
             row.update(result="warn", note="not on PO")
         else:
             row["po_line"] = best["line_no"]
-            if best["match_type"] == "quantity" and li["unit_price"] is not None:
+            if best["match_type"] == "quantity" and li["unit_price"] is not None and best["unit_price"]:
                 pv = (li["unit_price"] - best["unit_price"]) / best["unit_price"]
                 if pv > POLICY["price_tolerance_pct"]:
                     r.add(Finding("LINE_PRICE", f"Price above PO on “{li['description'][:40]}”",
@@ -527,7 +528,8 @@ def decide(ctx: Context, findings: list[Finding]) -> dict:
     inv, v = ctx.inv, ctx.vendor
 
     if decision == "approved":
-        terms = int(re.sub(r"\D", "", v["payment_terms"]) or 30) if v else 30
+        net = re.search(r"net\s*(\d+)", (v or {}).get("payment_terms") or "", re.I)  # "2/10 Net 30" -> 30
+        terms = int(net.group(1)) if net else 30
         base = d(inv.get("invoice_date")) or today()
         pay_on = d(inv.get("due_date")) or base + timedelta(days=terms)
         headline = f"Matches {ctx.po['po_number']}. Scheduled for payment on {pay_on:%b %d, %Y}."
@@ -563,6 +565,7 @@ def decide(ctx: Context, findings: list[Finding]) -> dict:
         "headline": headline,
         "pay_on": pay_on.isoformat() if pay_on else None,
         "amount": ctx.total,
+        "subtotal": ctx.subtotal,
         "approvable": ctx.approvable if decision != "rejected" else 0,
         "po_number": ctx.po["po_number"] if ctx.po else None,
         "po_inferred": ctx.po_inferred,

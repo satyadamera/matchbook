@@ -180,14 +180,34 @@ def _execute(run: Run, filename: str, path: str, engine: str):
 
 
 def resolve(run_id: str, action: str, note: str, reviewer: str) -> dict:
+    """A reviewer's call on a held invoice.
+
+    Approval never takes a PO past its value: when the hold was an overrun, only the part the PO still
+    covers is approved and the excess is recorded as rejected (the vendor bills it again once the PO is
+    amended)."""
     r = db.get_run(run_id)
     if not r or r["decision"] != "on_hold":
         raise ValueError("Only held runs can be resolved")
     if r.get("resolution"):
         raise ValueError("Run already resolved")
-    status = "approved" if action == "approve" else "rejected"
-    po = (r.get("outcome") or {}).get("po_number")
-    db.update_ledger_for_run(run_id, status, po)
-    res = {"action": status, "note": note, "reviewer": reviewer, "at": db.now_iso()}
+    if not note:
+        raise ValueError("A note is required for the audit trail")
+    out = r.get("outcome") or {}
+    po = out.get("po_number")
+    res = {"action": "approved" if action == "approve" else "rejected", "note": note, "reviewer": reviewer,
+           "at": db.now_iso()}
+    row = db.ledger_row_for_run(run_id)
+    approvable = out.get("approvable")
+    if action == "approve" and row and approvable is not None and row["subtotal"] \
+            and approvable < row["subtotal"] - 0.005:
+        if approvable <= 0.005:
+            raise ValueError(f"Nothing is left on {po}. Amend the PO before approving, or reject the invoice")
+        share = approvable / row["subtotal"]
+        tax = round((row["tax"] or 0) * share, 2)
+        db.approve_partially(run_id, po, round(approvable, 2), tax)
+        res.update(approved_amount=round(approvable + tax, 2),
+                   excess=round((row["total"] or 0) - approvable - tax, 2))
+    else:
+        db.update_ledger_for_run(run_id, res["action"], po)
     db.update_run(run_id, resolution=res)
     return res

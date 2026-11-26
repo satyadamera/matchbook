@@ -471,16 +471,26 @@ function renderReview(out, resolution) {
   const slot = $("#review-slot");
   if (!slot) return;
   if (resolution) {
+    const part = resolution.approved_amount != null;
     slot.innerHTML = `<div class="resolved ${resolution.action}">${resolution.action === "approved" ? G.pass : G.fail}
-      <div><b>${resolution.action === "approved" ? "Approved" : "Rejected"} by ${esc(resolution.reviewer)}</b>
+      <div><b>${resolution.action === "approved" ? (part ? `Approved ${money(resolution.approved_amount)}` : "Approved") : "Rejected"} by ${esc(resolution.reviewer)}</b>
+      ${part ? `<div style="color:var(--ink-2)">${money(resolution.excess)} over the PO recorded as rejected</div>` : ""}
       <div style="color:var(--ink-2)">${esc(resolution.note || "No note")} · ${new Date(resolution.at).toLocaleString()}</div></div></div>`;
     return;
   }
   if (out.decision !== "on_hold") { slot.innerHTML = ""; return; }
+  // an overrun is approved only up to what the PO still covers; the excess is rejected
+  const partial = out.subtotal != null && out.approvable != null && out.approvable < out.subtotal - 0.005;
+  const nothingLeft = partial && out.approvable <= 0.005;
+  const approveLabel = partial ? `Approve ${money(out.approvable)} within ${esc(out.po_number || "PO")}`
+    : `Approve${out.po_inferred ? ` on ${esc(out.po_number)}` : ""}`;
+  const hint = nothingLeft ? `Nothing is left on ${esc(out.po_number)}. Amend the PO before approving, or reject.`
+    : partial ? `The ${money(out.subtotal - out.approvable)} over the PO is recorded as rejected; the vendor rebills it once the PO is amended.` : "";
   slot.innerHTML = `<div class="review"><div class="eyebrow">Reviewer decision</div>
     <textarea id="rv-note" placeholder="${out.po_inferred ? `e.g. Confirmed ${out.po_number} with the buyer` : "What did you verify?"}"></textarea>
-    <div class="btns"><button class="btn ok" id="rv-approve">Approve${out.po_inferred ? ` on ${esc(out.po_number)}` : ""}</button>
-    <button class="btn bad" id="rv-reject">Reject</button></div></div>`;
+    <div class="btns">${nothingLeft ? "" : `<button class="btn ok" id="rv-approve">${approveLabel}</button>`}
+    <button class="btn bad" id="rv-reject">Reject</button></div>
+    ${hint ? `<div style="color:var(--ink-2);font-size:12.5px;margin-top:10px">${hint}</div>` : ""}</div>`;
   const go = async (action) => {
     const note = $("#rv-note").value;
     if (!note.trim()) { $("#rv-note").focus(); $("#rv-note").placeholder = "A note is required for the audit trail"; return; }
@@ -491,7 +501,7 @@ function renderReview(out, resolution) {
       refreshBadge();
     } catch (e) { alert(e.message); }
   };
-  $("#rv-approve").onclick = () => go("approve");
+  if ($("#rv-approve")) $("#rv-approve").onclick = () => go("approve");
   $("#rv-reject").onclick = () => go("reject");
 }
 

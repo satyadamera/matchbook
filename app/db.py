@@ -163,6 +163,25 @@ def update_ledger_for_run(run_id: str, status: str, po_number: str | None = None
         execute("UPDATE ledger SET status=? WHERE run_id=?", (status, run_id))
 
 
+def ledger_row_for_run(run_id: str) -> dict | None:
+    return one("SELECT * FROM ledger WHERE run_id=?", (run_id,))
+
+
+def approve_partially(run_id: str, po_number: str | None, subtotal: float, tax: float) -> None:
+    """Split a held invoice: the part the PO covers is approved, the excess is kept as a rejected line."""
+    with conn() as c:
+        row = c.execute("SELECT * FROM ledger WHERE run_id=?", (run_id,)).fetchone()
+        excess_sub = round(row["subtotal"] - subtotal, 2)
+        excess_tax = round((row["tax"] or 0) - tax, 2)
+        c.execute("UPDATE ledger SET status='approved', po_number=?, subtotal=?, tax=?, total=? WHERE id=?",
+                  (po_number or row["po_number"], subtotal, tax, round(subtotal + tax, 2), row["id"]))
+        c.execute("INSERT INTO ledger (vendor_id, invoice_number, invoice_date, po_number, subtotal, tax, total, status,"
+                  " recorded_at, run_id, source) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  (row["vendor_id"], row["invoice_number"], row["invoice_date"], po_number or row["po_number"],
+                   excess_sub, excess_tax, round(excess_sub + excess_tax, 2), "rejected", now_iso(), run_id,
+                   "process · excess over PO"))
+
+
 # --- runs ---------------------------------------------------------------------
 JSON_COLS = ("findings", "extracted", "events", "outcome", "resolution")
 

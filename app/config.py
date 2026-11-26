@@ -75,6 +75,7 @@ def engine_model(engine: str) -> str:
 STAGE_MIN_MS = int(os.getenv("STAGE_MIN_MS", "550"))
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+MAX_PAGES = int(os.getenv("MAX_PAGES", "10"))  # invoices are short; caps model cost on a public link
 BUYER_NAME = "Brightwater Manufacturing Co."
 BASE_CURRENCY = "USD"
 

@@ -11,8 +11,8 @@ Intake → Extract → Validate → Vendor → PO match → Duplicate → Decisi
           (model)  └────────────── deterministic rules ──────────────┘
 ```
 
-**The model reads; rules decide.** Claude only transcribes the page into a fixed JSON schema, with a confidence
-score per field. Matching, tolerances, duplicate detection and the final call are plain Python with named rules
+**The model reads; rules decide.** The model (OpenAI `gpt-4.1-mini` by default; Claude is also supported) only
+transcribes the page into a fixed JSON schema, with a confidence score per field. Matching, tolerances, duplicate detection and the final call are plain Python with named rules
 and explicit numbers ([app/config.py](app/config.py)). Every outcome traces back to a rule code, so it's
 reproducible and auditable.
 
@@ -30,7 +30,7 @@ reproducible and auditable.
 | Case | What's going on | Outcome |
 |---|---|---|
 | Happy path | Clean itemised PDF; every line ties to the PO | **Approved**, payment date set |
-| Edge 1 · Split billing | Third milestone invoice: two earlier invoices already billed $33.6k of a $48k PO, and this one adds a $3,850 change order that isn't on the PO | **Hold** (buyer): approve $14,400, amend the PO or reject the excess |
+| Edge 1 · Split billing | Third milestone invoice: two earlier invoices already billed $33.6k of a $48k PO, and this one adds a $3,850 change order that isn't on the PO | **Hold** (buyer): a reviewer can approve the $14,400 the PO covers; the $3,850 excess is recorded as rejected |
 | Edge 2 · Duplicate | Re-sent invoice: `INV-42` vs `INV-0042` (already paid), new date | **Rejected**, with a vendor note |
 | Edge 3 · No PO | Freight bill quoting only shipment refs | **Hold** (buyer): PO inferred and scored, confirm with one click |
 | Edge 4 · Bank change | Everything matches, but the invoice asks to pay a new bank account | **Hold** (treasury): payment blocked, call-back on the number on file |
@@ -90,7 +90,7 @@ app/
   main.py          API routes, SSE stream, dashboard stats
   pipeline.py      stage orchestration, live events, ledger posting, reviewer resolution
   rules.py         validate / vendor / PO match / duplicate / decide
-  extract/         claude.py (PDF → JSON schema), local.py (text layer or OCR + parser)
+  extract/         gpt.py and claude.py (PDF → JSON schema), local.py (text layer or OCR + parser)
   config.py        policy thresholds and the rule catalogue
   db.py            SQLite: vendors, POs, PO lines, ledger, runs
 static/            index.html, app.css, app.js (no build step)
