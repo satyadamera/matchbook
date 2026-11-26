@@ -1,0 +1,51 @@
+[
+  {
+    "id": "happy",
+    "file": "01_harbor-pine_HP-7731.pdf",
+    "tag": "Happy path",
+    "title": "Clean invoice, exact PO match",
+    "story": "Itemised digital PDF from an approved vendor. Every line ties to PO-4500201."
+  },
+  {
+    "id": "ec1",
+    "file": "02_ridgeway_RE-2324.pdf",
+    "tag": "Edge 1 \u00b7 Split billing",
+    "title": "Third milestone overruns the PO",
+    "story": "Two earlier invoices already billed $33.6k of a $48k PO. This one adds an unapproved change order."
+  },
+  {
+    "id": "ec2",
+    "file": "03_kestrel_INV-42.pdf",
+    "tag": "Edge 2 \u00b7 Duplicate",
+    "title": "Re-sent invoice, new number format",
+    "story": "Same goods, same amount as INV-0042 (already paid). Number reformatted, date changed."
+  },
+  {
+    "id": "ec3",
+    "file": "04_northbeam_NBL-5587.pdf",
+    "tag": "Edge 3 \u00b7 No PO",
+    "title": "Freight bill with no PO reference",
+    "story": "Carrier quotes its own shipment refs. The process has to infer which PO this belongs to."
+  },
+  {
+    "id": "ec4",
+    "file": "05_solano_SCD-30418.pdf",
+    "tag": "Edge 4 \u00b7 Bank change",
+    "title": "Everything matches, except where the money goes",
+    "story": "Perfect PO match, but the remit-to account differs from the vendor master."
+  },
+  {
+    "id": "scan",
+    "file": "06_meridian_MPL-88213_scanned.pdf",
+    "tag": "Messy input \u00b7 Scan",
+    "title": "Scanned image, small price drift",
+    "story": "No text layer. Unit price 1.4% above PO, inside tolerance."
+  },
+  {
+    "id": "math",
+    "file": "07_quanta_QC-118204.pdf",
+    "tag": "Messy input \u00b7 Math",
+    "title": "Printed total doesn't add up",
+    "story": "Lines and subtotal say $18,000. Total due says $19,800."
+  }
+]

@@ -1,0 +1,18 @@
+po_number,line_no,sku,description,quantity,unit_price,match_type
+PO-4500123,1,KS-6204,Deep groove ball bearing 6204-2RS,400,6.25,quantity
+PO-4500123,2,KS-M10,Hex bolt M10x40 grade 8.8 box of 100,50,38.00,quantity
+PO-4500123,3,KS-LN10,Nylon lock nut M10 box of 100,60,15.00,quantity
+PO-4500123,4,KS-GR2,Lithium grease EP2 14oz cartridge,180,15.00,quantity
+PO-4500176,1,MP-RSC24,Corrugated RSC carton 24x18x12 200# test,5000,2.50,quantity
+PO-4500188,1,,Electrical fit-out Production Line 3 milestone billing,1,48000.00,amount
+PO-4500195,1,,FTL freight Chicago IL to Columbus OH,1,3100.00,amount
+PO-4500201,1,HP-1001,Copy paper letter 10-ream case,12,48.50,quantity
+PO-4500201,2,HP-2210,Toner cartridge black HL-L6400,6,129.00,quantity
+PO-4500201,3,HP-3105,Ergonomic task chair,4,249.00,quantity
+PO-4500201,4,HP-4120,Whiteboard markers 12-pack,15,8.90,quantity
+PO-4500210,1,,FTL freight Chicago IL to Columbus OH full truckload,1,6200.00,amount
+PO-4500214,1,,Expedited air freight Detroit MI to Toledo OH,1,1850.00,amount
+PO-4500220,1,QC-ENT,Enterprise platform subscription 12 months,1,18000.00,quantity
+PO-4500225,1,SC-IPA,Isopropyl alcohol 99% 55 gal drum,10,412.00,quantity
+PO-4500225,2,SC-ACE,Acetone technical grade 55 gal drum,8,385.00,quantity
+PO-4500225,3,SC-MS,Mineral spirits 5 gal pail,50,43.00,quantity

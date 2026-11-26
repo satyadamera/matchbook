@@ -1,0 +1,8 @@
+.git
+__pycache__
+*.pyc
+data/matchbook.db*
+data/uploads
+.env
+.venv
+docs

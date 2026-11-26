@@ -1,0 +1,10 @@
+po_number,vendor_id,issue_date,description,amount,currency,status,buyer
+PO-4500123,V-1001,2026-09-20,Bearings and fasteners restock - Plant 2,8000.00,USD,open,Dana Okafor
+PO-4500176,V-1005,2026-10-02,Corrugated shipping cartons - Q4,12500.00,USD,open,Dana Okafor
+PO-4500188,V-1006,2026-08-15,Electrical fit-out Production Line 3 - milestone contract,48000.00,USD,open,Marcus Lee
+PO-4500195,V-1002,2026-09-28,FTL freight Chicago IL to Columbus OH - October,3100.00,USD,closed,Priya Raman
+PO-4500201,V-1003,2026-11-03,Office supplies and furniture - November,2485.50,USD,open,Priya Raman
+PO-4500210,V-1002,2026-11-01,FTL freight Chicago IL to Columbus OH - November blanket,6200.00,USD,open,Priya Raman
+PO-4500214,V-1002,2026-11-05,Expedited air freight Detroit MI to Toledo OH,1850.00,USD,open,Priya Raman
+PO-4500220,V-1004,2026-11-10,Enterprise platform subscription - 12 months,18000.00,USD,open,Marcus Lee
+PO-4500225,V-1007,2026-11-04,Industrial solvents - maintenance stores,9350.00,USD,open,Dana Okafor

@@ -1,0 +1,9 @@
+vendor_id,name,aliases,status,tax_id,bank_name,account_number,routing_number,phone,payment_terms
+V-1001,Kestrel Industrial Supply,Kestrel Industrial|Kestrel Supply,active,84-2201937,First Lakeshore Bank,447120482100,071000013,(312) 555-0141,Net 30
+V-1002,Northbeam Logistics LLC,Northbeam Logistics|Northbeam,active,61-7730254,Midwest Commerce Bank,880214556031,071923909,(614) 555-0187,Net 15
+V-1003,Harbor & Pine Office Co.,Harbor and Pine|Harbor & Pine,active,47-1182930,Lakeview Savings Bank,300918274466,271070801,(847) 555-0112,Net 30
+V-1004,Quanta Cloud Services,Quanta Cloud|Quanta,active,88-4410023,Pacific Federal Bank,550012993874,121140399,(415) 555-0163,Net 30
+V-1005,Meridian Packaging Ltd,Meridian Packaging|Meridian,active,36-5528104,Heartland National Bank,210557388190,081000210,(317) 555-0129,Net 45
+V-1006,Ridgeway Electrical Contractors,Ridgeway Electrical|Ridgeway,active,27-9934117,First Lakeshore Bank,447188205563,071000013,(312) 555-0176,Net 30
+V-1007,Solano Chemical Distributors,Solano Chemical|Solano,active,93-2047716,Golden State Commercial Bank,330488216650,122000247,(209) 555-0158,Net 30
+V-1008,Atlas Facility Services,Atlas Facility|Atlas,inactive,52-6619082,Midwest Commerce Bank,880377410925,071923909,(312) 555-0190,Net 30

@@ -1,0 +1,14 @@
+# One-click deploy on Render: New > Blueprint > point at this repo.
+services:
+  - type: web
+    name: matchbook
+    runtime: docker
+    plan: free             # sleeps after 15 min idle (~1 min to wake); "starter" stays awake
+    healthCheckPath: /healthz
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false        # paste it when Render asks; never put it in this file
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: STAGE_MIN_MS
+        value: "550"

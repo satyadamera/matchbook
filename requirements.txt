@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9
+pydantic>=2.7,<3
+anthropic>=2.14,<3
+openai>=2.0
+pdfplumber>=0.11,<1
+pymupdf>=1.24
+numpy>=1.26
+rapidocr>=3.0,<4
+onnxruntime>=1.18
+# only needed to regenerate the sample invoices (scripts/generate_samples.py)
+reportlab>=4.0
+pillow>=10.0
