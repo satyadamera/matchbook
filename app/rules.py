@@ -154,6 +154,14 @@ def validate(ctx: Context) -> StageResult:
         r.check("Key fields read with confidence", "pass",
                 f"lowest {min((v for k, v in conf.items() if inv.get(k)), default=1):.0%}")
 
+    # a model's confidence is not reliable on an unreadable image: it can invent values and still report 90%
+    if inv.get("document_quality") == "scanned_poor":
+        r.add(Finding("POOR_SCAN", "Poor-quality scan",
+                      "The image is blurry or damaged. Values read from it aren't trusted, whatever confidence was "
+                      "reported, until a person compares them with the document.",
+                      owner="AP clerk", action="Check every key field against the image, or ask the vendor for a "
+                                               "clean copy"))
+
     # line arithmetic
     lines = inv.get("line_items") or []
     bad_ext = [li for li in lines if None not in (li["quantity"], li["unit_price"], li["amount"])
@@ -235,6 +243,18 @@ def validate(ctx: Context) -> StageResult:
     if (inv.get("currency") or "USD") != "USD":
         r.add(Finding("CURRENCY", f"Billed in {inv['currency']}", "Purchase orders are in USD.", owner="AP clerk",
                       action="Confirm currency and FX treatment with the buyer"))
+
+    # credit notes are money owed to us: never scheduled for payment, and always negative in the ledger.
+    # Checked after the arithmetic, which runs on the amounts as printed.
+    if inv.get("document_type") == "credit_note" or (ctx.total is not None and ctx.total < 0):
+        for k in ("subtotal", "tax", "total"):
+            v = getattr(ctx, k)
+            if v is not None:
+                setattr(ctx, k, -abs(v))
+        r.add(Finding("CREDIT_NOTE", "Credit note, not a bill",
+                      f"The vendor owes {money(abs(ctx.total or 0))} back. A credit note is never paid out.",
+                      owner="AP clerk", action="Don't pay. Apply it against the vendor's next payment and "
+                                               "confirm which PO it reduces"))
 
     n_fail = sum(1 for c in r.checks if c["result"] in ("fail", "warn"))
     r.summary = f"{len(r.checks)} checks · " + ("all clear" if not n_fail else f"{n_fail} flagged")

@@ -57,7 +57,11 @@ Check every case end to end, using a throwaway database:
 ```bash
 python scripts/smoke_test.py          # local extractor
 python scripts/smoke_test.py claude   # Claude extractor (needs the key)
+python scripts/edge_suite.py          # 27 more scenarios: every rule, messy formats, adversarial inputs
 ```
+
+The edge suite covers credit notes, unreadable photos and prompt injection. See
+[docs/PROCESS.md](docs/PROCESS.md#beyond-the-prepared-cases-27-more-scenarios) for what it found.
 
 Regenerate the sample PDFs with `python scripts/generate_samples.py`.
 

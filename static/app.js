@@ -30,7 +30,7 @@ const CODE_LABEL = {
   VENDOR_INACTIVE: "Inactive vendor", FIELD_MISSING_NUMBER: "No invoice number", FIELD_MISSING_TOTAL: "No total",
   FIELD_MISSING_DATE: "No invoice date", PO_NOT_FOUND: "PO not found", PO_WRONG_VENDOR: "PO of another vendor",
   PO_CLOSED: "PO closed", LINE_PRICE: "Price above PO", LINE_QTY: "Qty above PO", TAX_RATE_HIGH: "Tax rate high",
-  DATE_FUTURE: "Future-dated", DATE_STALE: "Stale invoice", CURRENCY: "Currency mismatch", WITHIN_TOLERANCE: "In tolerance",
+  POOR_SCAN: "Poor-quality scan", CREDIT_NOTE: "Credit note", DATE_FUTURE: "Future-dated", DATE_STALE: "Stale invoice", CURRENCY: "Currency mismatch", WITHIN_TOLERANCE: "In tolerance",
 };
 
 const G = {

@@ -252,6 +252,7 @@ def parse(lines: list[tuple[str, float]], scanned: bool) -> dict:
     notes = [t for t, _ in lines if re.search(r"changed|approved verbally|change order|reminder|copy", t, I)
              and not LINE_RX.match(t)]
     f["notes"] = " / ".join(notes[:3]) or None
+    f["document_type"] = "credit_note" if re.search(r"credit\s*(note|memo)", joined, I) else "invoice"
     return f
 
 

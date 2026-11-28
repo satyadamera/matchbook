@@ -11,7 +11,7 @@ Log = Callable[[str], None]
 
 FIELDS = ["vendor_name", "invoice_number", "invoice_date", "due_date", "po_reference", "currency", "line_items",
           "subtotal", "tax_amount", "tax_rate_percent", "total", "remit_bank_name", "remit_account_number",
-          "remit_routing_number", "payment_instruction_change", "notes", "document_quality", "confidence", "engine"]
+          "remit_routing_number", "payment_instruction_change", "notes", "document_type", "document_quality", "confidence", "engine"]
 
 
 def resolve_engine(requested: str | None) -> str:
@@ -41,6 +41,7 @@ def normalise(d: dict) -> dict:
         out["po_reference"] = f"PO-{digits}" if len(digits) >= 6 else out["po_reference"]
     out["currency"] = (out["currency"] or "USD").upper().replace("$", "USD")
     out["payment_instruction_change"] = bool(out["payment_instruction_change"])
+    out["document_type"] = out["document_type"] or "invoice"
     conf = out["confidence"] or {}
     out["confidence"] = {k: float(conf.get(k, 0.0) or 0.0) for k in
                          ("vendor_name", "invoice_number", "invoice_date", "po_reference", "total", "line_items")}

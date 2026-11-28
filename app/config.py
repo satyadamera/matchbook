@@ -107,6 +107,8 @@ RULES = [
     ("FIELD_MISSING_TOTAL", "validate", "reject", "No total due could be found on the document."),
     ("FIELD_MISSING_DATE", "validate", "hold", "No invoice date: payment terms and duplicate window can't be applied."),
     ("LOW_CONFIDENCE", "validate", "hold", "A key field was read with low confidence; a person checks it against the image."),
+    ("POOR_SCAN", "validate", "hold", "The scan is blurry or damaged. A model's own confidence isn't trusted on bad images, so a person checks every key field."),
+    ("CREDIT_NOTE", "validate", "hold", "A credit note (money owed back to us) is never paid; it's applied against the vendor's next payment."),
     ("MATH_LINES", "validate", "reject", "Line items don't add up to the subtotal (beyond rounding)."),
     ("MATH_LINE_EXT", "validate", "reject", "A line's quantity × unit price doesn't equal its amount."),
     ("MATH_TOTAL", "validate", "reject", "Subtotal + tax doesn't equal the total due."),
