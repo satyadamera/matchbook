@@ -6,7 +6,9 @@ procurement system, and returns a decision you can defend: **approve**, **hold f
 
 Built for the AI Solutions Analyst case study, problem PS-1.
 
-<!-- Live app: <render-url>   ·   Demo video: <video-url> -->
+**Live app:** [matchbook-ul6i.onrender.com](https://matchbook-ul6i.onrender.com/) (free plan: the first load can take
+about a minute while it wakes up)
+<!-- Demo video: <video-url> -->
 
 ![A split-billing invoice put on hold: the cumulative PO bar overflows and the verdict names the buyer as the next step](docs/screenshots/run-split-billing.png)
 
